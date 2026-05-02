@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StepTrack Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo">Step<span>Track</span> Pro</div>
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+          <span id="themeIcon">☾</span>
+        </button>
+        <div class="date-badge" id="headerDate"></div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="hero">
+        <div class="ring-shell" id="goalRing">
+          <div class="ring-core" id="paceRing">
+            <div class="ring-center">
+              <span class="ring-kicker">Today</span>
+              <strong id="goalPct">0%</strong>
+              <span class="ring-steps" id="stepDisplay" aria-live="polite">0</span>
+              <span class="ring-caption">steps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-metrics">
+          <div>
+            <strong id="statCal">0 <span class="stat-unit">kcal</span></strong>
+            <span>Cal</span>
+          </div>
+          <div>
+            <strong id="statDist">0.00 <span class="stat-unit">km</span></strong>
+            <span>Distance</span>
+          </div>
+          <div>
+            <strong id="statTime">0 <span class="stat-unit">min</span></strong>
+            <span>Move Min</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <div class="walk-mode">
+            <button
+              class="mode-btn active-brisk"
+              id="modeBrisk"
+              type="button"
+              data-mode="brisk"
+              aria-pressed="true"
+            >
+              <span class="mode-dot"></span> Brisk Walk
+            </button>
+            <button class="mode-btn" id="modeSlow" type="button" data-mode="slow" aria-pressed="false">
+              <span class="mode-dot"></span> Slow Walk
+            </button>
+          </div>
+
+          <div class="controls">
+            <button class="ctrl-btn" type="button" data-step-delta="-10" title="Remove 10" aria-label="Remove 10 steps">
+              −10
+            </button>
+            <button class="ctrl-btn" type="button" data-step-delta="-1" aria-label="Remove 1 step">−</button>
+            <button class="ctrl-btn add-btn" type="button" data-step-delta="100" title="Add 100 steps" aria-label="Add 100 steps">+100</button>
+            <button class="ctrl-btn" type="button" data-step-delta="1" aria-label="Add 1 step">+1</button>
+            <button class="ctrl-btn" type="button" data-step-delta="10" title="Add 10" aria-label="Add 10 steps">
+              +10
+            </button>
+          </div>
+
+          <div class="quick-presets" aria-label="Quick step presets">
+            <button type="button" data-step-delta="100">+100</button>
+            <button type="button" data-step-delta="500">+500</button>
+            <button type="button" data-step-delta="1000">+1k</button>
+          </div>
+
+          <div class="custom-step-row">
+            <div class="step-input-wrap">
+              <label>Add</label>
+              <input
+                class="step-input"
+                type="number"
+                id="customStep"
+                value="100"
+                min="1"
+                max="50000"
+                placeholder="100"
+                aria-label="Custom step amount"
+              />
+              <label>steps</label>
+            </div>
+            <button class="ctrl-btn custom-add-btn" id="customAddBtn" type="button">
+              Add ↑
+            </button>
+            <button class="undo-btn" id="undoButton" type="button" disabled>
+              Undo
+            </button>
+          </div>
+
+          <div class="goal-row">
+            <label>Daily Goal</label>
+            <input
+              type="range"
+              min="1000"
+              max="30000"
+              step="500"
+              id="goalSlider"
+              value="10000"
+            />
+            <span class="goal-val" id="goalLabel">10,000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="goal-cards">
+        <div class="goal-card">
+          <div class="goal-card-head">
+            <div>
+              <h2>Your daily goals</h2>
+              <span>Last 7 days</span>
+            </div>
+            <strong id="miniStatus">Fresh</strong>
+          </div>
+          <div class="daily-goal-body">
+            <div class="achievement-count">
+              <strong id="daysAchieved">0/7</strong>
+              <span>Achieved</span>
+            </div>
+            <div class="week-rings" id="weekRings"></div>
+          </div>
+          <div class="micro-stats">
+            <span><strong id="miniGoalPct">0%</strong> today</span>
+            <span><strong id="miniPace">0%</strong> brisk</span>
+            <span id="miniStatusText">start soft</span>
+          </div>
+        </div>
+
+        <div class="goal-card weekly-card">
+          <div class="goal-card-head">
+            <div>
+              <h2>Your weekly target</h2>
+              <span id="weekRange">This week</span>
+            </div>
+            <strong id="miniGoalLeft">10,000</strong>
+          </div>
+          <div class="weekly-target-row">
+            <strong id="weeklyProgress">0 of 70,000</strong>
+            <span id="miniGoalLeftText">steps left today</span>
+          </div>
+          <div class="weekly-target-bar">
+            <div id="weeklyFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="breakdown-card">
+        <div class="section-title">Walk Type Breakdown</div>
+        <div class="breakdown-bar">
+          <div class="bar-brisk" id="barBrisk"></div>
+          <div class="bar-slow" id="barSlow"></div>
+        </div>
+        <div class="breakdown-legend">
+          <div class="legend-item">
+            <div class="legend-dot legend-dot-brisk"></div>
+            <span
+              >Brisk: <strong id="briskSteps">0</strong> steps (<span
+                id="briskKm"
+                >0.00</span
+              >
+              km, <span id="briskCal">0</span> kcal)</span
+            >
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot legend-dot-slow"></div>
+            <span
+              >Slow: <strong id="slowSteps">0</strong> steps (<span id="slowKm"
+                >0.00</span
+              >
+              km, <span id="slowCal">0</span> kcal)</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="breakdown-card no-margin">
+          <div class="section-title">🏆 Personal Records</div>
+
+          <div class="record-item">
+            <div class="record-left">
+              <div class="record-badge record-badge-amber">🗓</div>
+              <div>
+                <div class="record-name">Best Day</div>
+                <div class="record-date" id="recDayDate">No record yet</div>
+              </div>
+            </div>
+            <div class="record-steps" id="recDaySteps">—</div>
+          </div>
+
+          <div class="record-item">
+            <div class="record-left">
+              <div class="record-badge record-badge-blue">📅</div>
+              <div>
+                <div class="record-name">Best Month Total</div>
+                <div class="record-date" id="recMonthDate">No record yet</div>
+              </div>
+            </div>
+            <div class="record-steps record-steps-blue" id="recMonthSteps">
+              —
+            </div>
+          </div>
+
+          <div class="record-item">
+            <div class="record-left">
+              <div class="record-badge record-badge-green">📆</div>
+              <div>
+                <div class="record-name">Best Year Total</div>
+                <div class="record-date" id="recYearDate">No record yet</div>
+              </div>
+            </div>
+            <div class="record-steps record-steps-green" id="recYearSteps">
+              —
+            </div>
+          </div>
+
+          <div class="record-item">
+            <div class="record-left">
+              <div class="record-badge record-badge-pink">🔥</div>
+              <div>
+                <div class="record-name">Longest Streak</div>
+                <div class="record-date" id="recStreakDate">
+                  Days hitting goal
+                </div>
+              </div>
+            </div>
+            <div class="record-steps record-steps-pink">
+              <span id="recStreakDays">0</span> days
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-card no-margin">
+          <div class="section-title">📊 Last 7 Days</div>
+          <div class="chart-wrap">
+            <canvas
+              id="weekChart"
+              role="img"
+              aria-label="Bar chart showing steps taken over the last 7 days"
+              >Weekly step history.</canvas
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="section-spacer"></div>
+
+      <div class="fact-card" id="factCard">
+        <div class="fact-emoji" id="factEmoji">💡</div>
+        <div class="fact-text" id="factText">Loading a fun fact...</div>
+        <div class="fact-hint">Tap for next fact</div>
+      </div>
+
+      <button class="reset-btn" id="resetButton">Reset Today's Steps</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <button class="mobile-quick-add" type="button" data-step-delta="100" aria-label="Add 100 steps">
+      +100
+    </button>
+
+    <script src="script.js"></script>
+  </body>
+</html>
